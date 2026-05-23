@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "UESTC WebVPN Converter",
+  "version": "0.1.0",
+  "description": "自动将电子科技大学校内资源网址转换为 WebVPN 代理地址，支持 CAS 自动登录",
+  "permissions": ["webNavigation", "storage", "declarativeNetRequest"],
+  "host_permissions": [
+    "*://*.uestc.edu.cn/*",
+    "*://uestc.edu.cn/*",
+    "*://webvpn.uestc.edu.cn/*",
+    "*://idas.uestc.edu.cn/*"
+  ],
+  "background": {
+    "service_worker": "src/background/sw.ts"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://webvpn.uestc.edu.cn/https/*/authserver/login*",
+        "*://idas.uestc.edu.cn/authserver/login*"
+      ],
+      "js": ["src/content/index.ts"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": ["*://webvpn.uestc.edu.cn/*"],
+      "exclude_matches": [
+        "*://webvpn.uestc.edu.cn/https/*/authserver/login*",
+        "*://idas.uestc.edu.cn/authserver/login*"
+      ],
+      "js": ["src/content/notify.ts"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_title": "UESTC WebVPN Converter",
+    "default_popup": "src/popup/index.html"
+  },
+  "icons": {
+    "16": "public/logo.png",
+    "48": "public/logo.png",
+    "128": "public/logo.png"
+  }
+}
